@@ -49,6 +49,17 @@
     App.renderSide();
   };
 
+  const scenarioLink = id => {
+    const cut = id.indexOf('/'), group = id.slice(0, cut), kind = id.slice(cut + 1), m = MG.apis[kind + '|' + (group === 'core' ? '' : group)];
+    if (!m) return '';
+    const release = App.pickVer(m, App.ver), unavailable = !m.vers.includes(App.ver);
+    return `<li><a class="catalog-topic" href="#${esc(release)}/api:${esc(m.id[release])}"><span>${esc(kind)}</span><small>${esc((group === 'core' ? '' : group + '/') + m.gv[release])}${unavailable ? ' · ' + esc(release) : ''}</small>${ic('chevron-right', 14)}</a></li>`;
+  };
+
+  /* PLAYBOOK:BEGIN (tools/sync-playbook-web.js 가 생성) */
+  const PLAYBOOK = [["expose","외부 HTTP(S) 노출","Expose HTTP(S) traffic",["route.openshift.io/Route","networking.k8s.io/Ingress","gateway.networking.k8s.io/Gateway","gateway.networking.k8s.io/HTTPRoute"]],["network-policy","네트워크 격리·정책","Network isolation and policy",["networking.k8s.io/NetworkPolicy","policy.networking.k8s.io/AdminNetworkPolicy","policy.networking.k8s.io/BaselineAdminNetworkPolicy","k8s.ovn.org/EgressFirewall","k8s.ovn.org/EgressIP","k8s.ovn.org/UserDefinedNetwork","k8s.ovn.org/ClusterUserDefinedNetwork","k8s.cni.cncf.io/NetworkAttachmentDefinition","k8s.cni.cncf.io/MultiNetworkPolicy"]],["workload","워크로드 형태","Workload types",["apps/Deployment","apps/StatefulSet","apps/DaemonSet","batch/Job","batch/CronJob","autoscaling/HorizontalPodAutoscaler","policy/PodDisruptionBudget","apps.openshift.io/DeploymentConfig"]],["tenancy","멀티테넌시와 자원 통제","Multi-tenancy and resource control",["core/ResourceQuota","quota.openshift.io/ClusterResourceQuota","core/LimitRange","security.openshift.io/SecurityContextConstraints"]],["image","이미지·레지스트리","Images and registries",["config.openshift.io/ImageDigestMirrorSet","config.openshift.io/ImageTagMirrorSet","operator.openshift.io/ImageContentSourcePolicy","image.openshift.io/ImageStream"]],["node","노드·OS 설정","Node and OS configuration",["machineconfiguration.openshift.io/MachineConfig","machineconfiguration.openshift.io/MachineConfigPool","machineconfiguration.openshift.io/KubeletConfig"]],["monitoring","모니터링·알림","Monitoring and alerting",["monitoring.coreos.com/ServiceMonitor","monitoring.coreos.com/PodMonitor","monitoring.coreos.com/PrometheusRule","monitoring.openshift.io/AlertingRule"]],["storage","스토리지","Storage",["core/PersistentVolumeClaim","storage.k8s.io/StorageClass","snapshot.storage.k8s.io/VolumeSnapshot"]],["operators","오퍼레이터 설치·관리","Installing and managing Operators",["operators.coreos.com/Subscription","operators.coreos.com/OperatorGroup","operators.coreos.com/ClusterServiceVersion","olm.operatorframework.io/ClusterExtension","olm.operatorframework.io/ClusterCatalog"]],["auth","인증·권한","Authentication and authorization",["config.openshift.io/OAuth","user.openshift.io/Group","user.openshift.io/User","rbac.authorization.k8s.io/Role","rbac.authorization.k8s.io/ClusterRole","rbac.authorization.k8s.io/RoleBinding","rbac.authorization.k8s.io/ClusterRoleBinding","core/ServiceAccount"]],["cluster-config","클러스터 전역 설정(프록시·인증서·Ingress)","Cluster-wide settings (proxy, certificates, Ingress)",["config.openshift.io/Proxy","config.openshift.io/APIServer","operator.openshift.io/IngressController","core/Secret","core/ConfigMap"]],["upgrade","업그레이드·클러스터 상태 점검","Upgrade and health checks",["config.openshift.io/ClusterVersion","config.openshift.io/ClusterOperator"]]];
+  /* PLAYBOOK:END */
+
   V.home = async () => {
     App.title(''); App.curKey = null;
     const apis = Object.values(MG.apis);
@@ -91,6 +102,11 @@
       <section aria-labelledby="work-tools"><h2 class="dash-heading" id="work-tools">작업 도구</h2>
         <div class="work-tools">${tools.map(([id, label, desc, icon]) => `<a class="work-tool" href="${App.href(id)}">
           <span class="tool-icon" data-tool="${id}">${ic(icon, 19)}</span>${ic('arrow-right', 16)}<b>${label}</b><span class="tool-desc">${desc}</span></a>`).join('')}</div>
+      </section>
+      <section class="dash-panel scenario-panel" aria-labelledby="scenario-heading"><div class="dash-panel-title"><h2 id="scenario-heading">무엇을 쓸까? 시나리오별 후보 API</h2><span>${PLAYBOOK.length}개 시나리오</span></div>
+        <p class="hint">요구에 맞는 후보를 고르면 현재 릴리스의 API 상세로 이동합니다. 선택 기준은 일반 설계 판단이므로 상세의 제약과 함께 확인하세요.</p>
+        <div class="scenario-list">${PLAYBOOK.map(([id, titleKo, titleEn, apis]) => `<details class="scenario" data-scenario="${esc(id)}"><summary>${esc(App.locale === 'en' ? titleEn : titleKo)} <small>${apis.length}</small></summary>
+          <ul class="topic-list">${apis.map(scenarioLink).filter(Boolean).join('')}</ul></details>`).join('')}</div>
       </section>
       <div class="catalog-panels">
         <div class="catalog-workspace"><section class="dash-panel release-panel"><div class="dash-panel-title"><h2>릴리스 변경</h2>

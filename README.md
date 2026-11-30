@@ -47,7 +47,8 @@ Claude Code에서는 Node.js가 설치된 환경에서 이 저장소의 루트 �
 | `get_constraints` | 제약·제한 사항과 적용 버전. `version`을 지정하면 해당 릴리스의 필드 경로와 개수를 반환 |
 | `compare_versions` | 수록 버전 사이 필드·타입·필수·엔드포인트 차이 |
 | `generate_manifest` | 필수 필드만 채운 YAML 뼈대 |
-| `validate_manifest` | 여러 YAML·JSON 문서의 릴리스별 필드 검증 |
+| `validate_manifest` | 여러 YAML·JSON 문서의 릴리스별 필드 검증. `notices`로 폐지 예정·알파/베타·같은 Kind의 다른 API 후보를 참고 안내(`valid` 판정과는 별개) |
+| `suggest_apis` | 시나리오·키워드로 후보 API를 찾고 릴리스별 제공 여부·호환성 레벨을 카탈로그로 확인(선택 기준은 일반 설계 판단으로 구분) |
 | `get_catalog_status` | 수록 원본 커밋, 날짜, 문서 주소 |
 
 `node mcp/smoke.js` 로 stdio 왕복 테스트를 돌릴 수 있습니다. 제약 사항은 웹 화면과 같은 추출 결과라서 같은 한계가 있습니다.
@@ -73,6 +74,14 @@ Claude Code, Codex, Grok Build에서 같은 [OpenShift API Book 스킬](skills/o
 
 > **라이선스·출처**: 플러그인 코드는 MIT, 수록 데이터는 OpenShift Container Platform 5.0/4.22/4.21/4.20 공개 API 문서(<https://docs.redhat.com/en/documentation/openshift_container_platform/>, <https://github.com/openshift/openshift-docs>, 필드 설명 상당수는 Kubernetes API 레퍼런스)를 바탕으로 한 Apache-2.0 자료입니다. 플러그인에는 [NOTICE](NOTICE)와 [LICENSE-APACHE](LICENSE-APACHE)가 함께 설치되며, 수집 경로는 [tools/refresh/sources.json](tools/refresh/sources.json)에 있습니다. Red Hat, Kubernetes 프로젝트와 제휴하지 않은 비공식 프로젝트입니다.
 
+### 제안형 질문과 근거 구분
+
+스킬은 스키마 조회뿐 아니라 "외부 노출에 Route와 Gateway API 중 무엇이 맞나", "이미지 미러는 어떤 리소스로 구성하나" 같은 선택 질문도 받습니다. [시나리오 플레이북](skills/ocp-api-book/references/recommendations.md)에서 후보를 좁힌 뒤 대상 릴리스에서 존재·`apiVersion`·호환 등급·제약을 확인하고, 추천과 대안, 검증을 거친 최소 YAML을 제시합니다. 답변은 **카탈로그로 확인**(도구 응답), **일반 설계 판단**(트레이드오프), **클러스터에서 확인 필요**(설치된 컨트롤러·CSI 드라이버 등)로 근거를 나눠 표시합니다. 플레이북의 후보는 [`recommendations.json`](skills/ocp-api-book/references/recommendations.json)에도 있으며 `node --test tools/test-playbook.js`가 4개 릴리스 카탈로그와 대조합니다.
+
+### 플러그인 업데이트·제거와 중복 설치
+
+변경 내역은 [CHANGELOG](CHANGELOG.md)에 있고 버전은 `.claude-plugin/plugin.json`입니다. 업데이트는 `/plugin`에서 마켓플레이스를 갱신한 뒤 `ocp-api-book`을 업데이트하고 Claude Code를 다시 시작합니다. 제거도 `/plugin` 메뉴에서 합니다. `node tools/install-api-skill.js`로 사용자 스킬도 설치하면 같은 이름의 스킬(`ocp-api-book`과 `ocp-api-book:ocp-api-book`)이 둘 보이고 서로 다른 버전일 수 있으니, 한 방식만 쓰는 것을 권합니다.
+
 Codex와 Grok Build는 위 `node tools/install-api-skill.js` 방식으로 `~/.agents/skills`에 등록합니다. 웹 화면(검색·조회·API 설계 시뮬레이션)은 `node serve.js` 또는 배포 주소에서 같은 데이터로 사용합니다.
 
 “OpenShift 4.22에서 Route에 edge TLS를 설정하는 Helm 템플릿을 작성해줘”처럼 요청하면 에이전트가 작업에 맞춰 스킬을 선택할 수 있습니다. 호스트의 자동 선택은 요청에 따라 달라집니다. 같은 스킬을 지정하려면 위 표의 호출명을 사용하세요. 스킬을 거치지 않고 MCP의 `get_fields`를 직접 호출해도 로컬 CLI와 같은 필드 정보와 공식 출처를 받습니다.
@@ -86,6 +95,7 @@ node skills/ocp-api-book/scripts/query.cjs get_fields api=route.openshift.io/Rou
 - **통합 검색**: 같은 API는 버전과 관계없이 한 번만 나오고, 제공 버전과 **제약·제한 사항**이 함께 표시됩니다. 한글·영문·약어(`mcp`, `pvc`)·오타·`apiVersion`·중첩 필드 경로(`spec.tls.termination`)·제약 문장(`deprecated`, `immutable`)까지 찾습니다. 분류, 범위, 안정성(GA/Beta/Alpha), 제약 유무로 거를 수 있습니다.
 - **제약·제한 사항**: 원문 설명 문장에서 추출한 폐지 예정, 변경 불가 필드, 미리보기·기능 게이트, 싱글턴 이름, 상호 배타, 조건부 필드, 값 범위와 호환성 레벨, 그리고 버전별 필드·타입·엔드포인트 차이.
 - **커맨드 팔레트**: `Ctrl K` 또는 `/` 로 어디서나 API·필드·가이드·명령을 검색합니다.
+- **시나리오별 후보 API**: 홈에서 "외부 노출", "네트워크 정책", "인증·권한" 같은 요구별로 후보 API를 열어 현재 릴리스의 상세로 이동합니다. 스킬·MCP(`suggest_apis`)와 같은 플레이북을 씁니다. 수정은 `recommendations.json`에서 하고 `node tools/sync-playbook-web.js`로 반영합니다.
 - **API 상세**: 설명, 중첩 필드 트리(제약 표시 포함), 엔드포인트별 파라미터·본문·응답, 구문 강조된 YAML / `oc` / REST 예시, 관계도.
 - **버전 비교**: 버전 사이에 추가·삭제·변경된 API와 필드 차이.
 - **토폴로지**에서 API 간 연결을 3D로 탐색합니다. 드래그나 방향키로 회전하고 노드를 선택하면 API 설명과 연결 목록이 열립니다.

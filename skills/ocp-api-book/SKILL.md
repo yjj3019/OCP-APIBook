@@ -31,7 +31,7 @@ license: MIT
 "무엇을 쓰면 좋은가", "이런 경우 어떻게 구현하나" 같은 질문은 스키마 안내가 아니라 선택을 돕는 요청이다. [시나리오 플레이북](references/recommendations.md)에서 후보를 좁힌 뒤 아래 순서를 따른다.
 
 1. 요구를 확인한다. OCP 릴리스, 단일 클러스터인지 이식성이 필요한지, 운영 주체(관리자·앱팀), 기존 사용 리소스를 모르면 한두 가지만 묻고, 합리적 기본값이 있으면 가정을 밝히고 진행한다.
-2. 후보를 `search_apis`·`list_apis`로 찾고 `get_api`로 대상 릴리스의 존재·`apiVersion`·`tier`를 확인한다. 카탈로그에 없는 후보는 추천하지 않고 없다고 밝힌다.
+2. 시나리오가 플레이북에 있으면 `suggest_apis`에 `scenario`와 `version`을 전달해 후보와 카탈로그 근거를 한 번에 받고, 없으면 후보를 `search_apis`·`list_apis`로 찾고 `get_api`로 대상 릴리스의 존재·`apiVersion`·`tier`를 확인한다. 카탈로그에 없는 후보는 추천하지 않고 없다고 밝힌다.
 3. 후보별로 `get_constraints`·`compare_versions`를 확인해 불변 필드, 상호 배타, 사용 중단, 릴리스 차이를 비교 근거로 쓴다.
 4. 추천 하나와 대안을 제시한다. 알파·낮은 tier(`v1alpha1`, tier 4 등)는 위험을 함께 쓴다.
 5. 구현이 필요하면 `generate_manifest`로 시작해 `validate_manifest`를 통과시킨 최소 YAML을 준다.

@@ -4,6 +4,18 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
+/* 마켓플레이스 플러그인으로도 설치돼 있으면 같은 스킬이 두 번 보이고 버전이 다를 수 있다. */
+function pluginInstalled(claude) {
+  const dir = path.join(claude, 'plugins');
+  const subdirs = parent => { try { return fs.readdirSync(parent, { withFileTypes: true }).filter(e => e.isDirectory()).map(e => e.name); } catch { return []; } };
+  try {
+    const registry = path.join(dir, 'installed_plugins.json');
+    if (fs.existsSync(registry) && fs.readFileSync(registry, 'utf8').includes('ocp-api-book')) return true;
+  } catch { /* 레지스트리를 읽지 못하면 폴더 검사로 넘어간다 */ }
+  const synced = path.join(dir, 'synced');
+  return subdirs(synced).some(entry => subdirs(path.join(synced, entry)).some(child => child.startsWith('ocp-api-book')));
+}
+
 function install() {
   const name = 'ocp-api-book';
   const source = fs.realpathSync(path.join(__dirname, '..', 'skills', name));
@@ -26,7 +38,9 @@ function install() {
     }
   }
   console.log('OpenShift API Book 등록 완료');
+  if (pluginInstalled(claude)) console.warn('주의: 같은 스킬이 Claude Code 플러그인으로도 설치되어 있습니다. 스킬이 두 개로 보이고 버전이 다를 수 있으니 한 방식만 쓰는 것을 권합니다.');
 }
 
-try { install(); }
+if (require.main !== module) module.exports = { pluginInstalled };
+else try { install(); }
 catch (error) { console.error(error.message); process.exitCode = 1; }

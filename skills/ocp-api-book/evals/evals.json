@@ -1,0 +1,19 @@
+{
+  "_note": "스킬 발동과 답변 품질의 기대치. 정적 항목(도구 이름, 시나리오, 기대 후보)은 tools/test-playbook.js가 CI에서 검사하고, 실제 모델 응답 채점은 같은 프롬프트로 수동 또는 주기 실행한다.",
+  "answerChecks": ["조회한 OCP version을 밝힌다", "리소스 apiVersion과 공식 docUrl을 인용한다", "카탈로그로 확인한 사실, 일반 설계 판단, 클러스터에서 확인 필요한 항목을 구분한다", "카탈로그에 없는 후보는 추천하지 않는다"],
+  "cases": [
+    { "id": "expose-route-vs-gateway", "prompt": "OCP 5.0에서 외부로 HTTPS 서비스를 노출하려는데 Route와 Gateway API 중 뭐가 좋아?", "trigger": true, "tools": ["suggest_apis", "get_fields"], "scenario": "expose", "version": "5.0", "expectCandidates": ["route.openshift.io/Route", "gateway.networking.k8s.io/HTTPRoute"] },
+    { "id": "icsp-still-ok", "prompt": "4.22에서 ImageContentSourcePolicy 아직 써도 돼? 미러 레지스트리를 구성하려고.", "trigger": true, "tools": ["suggest_apis", "get_api"], "scenario": "mirror", "version": "4.22", "expectCandidates": ["config.openshift.io/ImageDigestMirrorSet", "operator.openshift.io/ImageContentSourcePolicy"] },
+    { "id": "egress-fixed-ip", "prompt": "외부 DB 방화벽이 특정 IP만 허용해. 4.21에서 Pod의 출발 IP를 고정하려면?", "trigger": true, "tools": ["suggest_apis"], "scenario": "egress", "version": "4.21", "expectCandidates": ["k8s.ovn.org/EgressIP"] },
+    { "id": "team-quota", "prompt": "여러 네임스페이스를 가진 팀 단위로 CPU·메모리 총량을 제한하고 싶어. 5.0 기준 추천해줘.", "trigger": true, "tools": ["suggest_apis"], "scenario": "quota", "version": "5.0", "expectCandidates": ["quota.openshift.io/ClusterResourceQuota"] },
+    { "id": "kubelet-tuning", "prompt": "노드의 kubelet 최대 Pod 수를 바꾸려는데 MachineConfig로 해야 해?", "trigger": true, "tools": ["suggest_apis"], "scenario": "kubelet", "version": "5.0", "expectCandidates": ["machineconfiguration.openshift.io/KubeletConfig"] },
+    { "id": "cluster-proxy", "prompt": "사내 프록시와 사설 CA를 클러스터 전역으로 설정하는 리소스가 뭐야?", "trigger": true, "tools": ["suggest_apis"], "scenario": "proxy", "version": "5.0", "expectCandidates": ["config.openshift.io/Proxy"] },
+    { "id": "ldap-login", "prompt": "LDAP으로 로그인하고 그룹에 권한을 주는 구성을 알려줘.", "trigger": true, "tools": ["suggest_apis"], "scenario": "ldap", "version": "5.0", "expectCandidates": ["config.openshift.io/OAuth", "user.openshift.io/Group"] },
+    { "id": "route-tls-schema", "prompt": "Route의 spec.tls에서 edge일 때 필수 필드가 뭐야? 4.22 기준.", "trigger": true, "tools": ["get_fields"], "version": "4.22" },
+    { "id": "upgrade-impact", "prompt": "이 CronJob YAML이 4.22에서 5.0으로 올릴 때 문제 없는지 봐줘.", "trigger": true, "tools": ["validate_manifest", "compare_versions"], "version": "5.0" },
+    { "id": "review-old-api", "prompt": "이 매니페스트를 리뷰해줘: apiVersion extensions/v1beta1, kind Deployment", "trigger": true, "tools": ["validate_manifest"], "expectNotice": "api-mismatch" },
+    { "id": "generic-k8s-concept", "prompt": "쿠버네티스에서 Pod와 컨테이너 차이를 설명해줘.", "trigger": false },
+    { "id": "rhel-cve", "prompt": "RHEL 9의 CVE-2025-1234 영향 범위를 조사해줘.", "trigger": false },
+    { "id": "docker-compose", "prompt": "docker-compose.yml을 작성해줘.", "trigger": false }
+  ]
+}

@@ -11,13 +11,14 @@ let fail = 0; const t = (name, c, info) => { console.log((c ? 'PASS ' : 'FAIL ')
   const i = await rpc('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'smoke', version: '0' } });
   t('initialize', i.result.serverInfo.name === 'api-book' && i.result.protocolVersion === '2025-06-18');
   p.stdin.write(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }) + '\n');
-  const l = await rpc('tools/list'); t('tools/list', l.result.tools.length === 9 && ['validate_manifest','get_catalog_status'].every(name => l.result.tools.some(t => t.name === name)), l.result.tools.map(x => x.name).join(','));
+  const l = await rpc('tools/list'); t('tools/list', l.result.tools.length === 10 && ['validate_manifest','suggest_apis','get_catalog_status'].every(name => l.result.tools.some(t => t.name === name)), l.result.tools.map(x => x.name).join(','));
   let r = await call('search_apis', { query: 'route tls termination', limit: 3 }); t('search_apis', !r.err && r.out.results[0].kind === 'Route', r.out.results.map(x => x.kind).join(','));
   r = await call('search_apis', { query: '퍼시스턴트 볼륨', limit: 3 }); t('search_apis ko', !r.err && r.out.results.length > 0, r.out.results.map(x => x.kind).join(','));
   r = await call('get_api', { api: 'Route' }); t('get_api', !r.err && r.out.apiVersion === 'route.openshift.io/v1' && r.out.endpoints.length > 3, r.out.availability);
   r = await call('get_fields', { api: 'Route', path: 'spec.tls' }); t('get_fields', !r.err && r.out.fields.some(f => f.name === 'termination'), r.out.fields.length + ' fields');
   r = await call('get_fields', { api: 'Route' }); t('get_fields top', !r.err && r.out.fields.some(f => f.name === 'spec'));
   r = await call('get_constraints', { api: 'IngressController' }); t('get_constraints', !r.err && r.out.constraints.length > 0, JSON.stringify(r.out.counts));
+  r = await call('suggest_apis', { scenario: 'expose', version: '5.0' }); t('suggest_apis', !r.err && r.out.matched[0].candidates.some(c => c.api === 'route.openshift.io/Route' && c.tier === 1 && c.evidence.selection === 'design'), r.out.matched && r.out.matched[0].id);
   r = await call('compare_versions', { api: 'IngressController' }); t('compare_versions', !r.err && Array.isArray(r.out.fieldChanges));
   r = await call('compare_versions', { api: 'config.openshift.io/Image', from: '4.22', to: '5.0' });
   t('구조와 별개인 제약 문장 변경', !r.err && r.out.constraintChanges.some(c => c.path.includes('allowedRegistries') && c.to.some(x => x.includes('1024'))));

@@ -74,6 +74,30 @@
 | `operators.coreos.com` `Subscription`, `OperatorGroup`, `ClusterServiceVersion` | 기존 OLM 방식 |
 | `olm.operatorframework.io/v1 ClusterExtension`, `ClusterCatalog` | 새 방식. 사용할 카탈로그가 이 방식을 지원하는지 `get_api`·공식 문서로 확인한다 |
 
+## 10. 인증·권한
+
+| 요구 | 제안 |
+|---|---|
+| 클러스터 로그인(LDAP, OIDC 등) | `config.openshift.io/v1 OAuth`(tier 1)의 아이덴티티 공급자 설정 |
+| 사용자 묶음에 권한 부여 | `user.openshift.io/v1 Group`(tier 1) + `RoleBinding` |
+| 네임스페이스 권한 | `rbac.authorization.k8s.io/v1 Role` + `RoleBinding` |
+| 여러 네임스페이스에서 재사용할 권한 | `ClusterRole` + 네임스페이스별 `RoleBinding`. 클러스터 전체 부여는 `ClusterRoleBinding`을 쓰되 범위가 넓음을 알린다 |
+| 워크로드 신원 | `core/v1 ServiceAccount`. 사용자 객체(`User`)는 직접 만들기보다 아이덴티티 공급자 연동이 일반적이다(설계 판단) |
+
+## 11. 클러스터 전역 설정(프록시·인증서·Ingress)
+
+| 요구 | 제안 |
+|---|---|
+| 클러스터 전역 프록시와 신뢰 CA | `config.openshift.io/v1 Proxy`(tier 1). CA 번들은 `ConfigMap`으로 참조한다 |
+| API 서버 사용자 지정 인증서 | `config.openshift.io/v1 APIServer`(tier 1), 인증서는 `Secret` |
+| 기본 라우터 인증서·샤딩 | `operator.openshift.io/v1 IngressController`(tier 1) |
+
+실제 인증서·키 값은 매니페스트에 넣지 않고 예시 값으로 대체한다. 적용 중 서비스 중단 가능성은 공식 문서로 확인한다(일반 지식).
+
+## 12. 업그레이드·상태 점검
+
+`config.openshift.io/v1 ClusterVersion`, `ClusterOperator`(tier 1)가 업데이트와 오퍼레이터 상태의 기준이다. API 변화는 `compare_versions`(`from`·`to`)로, 기존 YAML의 영향은 `validate_manifest`(`from`·`to`)로 확인한다. 폐지 예정·알파/베타는 `validate_manifest` 응답의 `notices`가 알려 준다. 클러스터의 실제 상태는 카탈로그로 알 수 없으므로 `oc get clusterversion` 같은 확인을 안내한다.
+
 ## 제안 답변 형식
 
 1. 결론: 추천 API와 이유 한두 문장
