@@ -62,6 +62,19 @@ Claude Code, Codex, Grok Build에서 같은 [OpenShift API Book 스킬](skills/o
 | Codex CLI·IDE | `~/.agents/skills/ocp-api-book` | `$ocp-api-book` |
 | Grok Build CLI | Codex와 같은 `~/.agents/skills/ocp-api-book` | `/ocp-api-book` |
 
+### Claude Code 플러그인(마켓플레이스)으로 설치
+
+이 저장소는 단일 플러그인 마켓플레이스입니다. 스킬과 `api-book` MCP 서버가 함께 설치되며 저장소를 따로 체크아웃하지 않아도 됩니다(Node.js 필요).
+
+```
+/plugin marketplace add yjj3019/OCP-APIBook
+/plugin install ocp-api-book --marketplace yjj3019/OCP-APIBook
+```
+
+> **라이선스·출처**: 플러그인 코드는 MIT, 수록 데이터는 OpenShift Container Platform 5.0/4.22/4.21/4.20 공개 API 문서(<https://docs.redhat.com/en/documentation/openshift_container_platform/>, <https://github.com/openshift/openshift-docs>, 필드 설명 상당수는 Kubernetes API 레퍼런스)를 바탕으로 한 Apache-2.0 자료입니다. 플러그인에는 [NOTICE](NOTICE)와 [LICENSE-APACHE](LICENSE-APACHE)가 함께 설치되며, 수집 경로는 [tools/refresh/sources.json](tools/refresh/sources.json)에 있습니다. Red Hat, Kubernetes 프로젝트와 제휴하지 않은 비공식 프로젝트입니다.
+
+Codex와 Grok Build는 위 `node tools/install-api-skill.js` 방식으로 `~/.agents/skills`에 등록합니다. 웹 화면(검색·조회·API 설계 시뮬레이션)은 `node serve.js` 또는 배포 주소에서 같은 데이터로 사용합니다.
+
 “OpenShift 4.22에서 Route에 edge TLS를 설정하는 Helm 템플릿을 작성해줘”처럼 요청하면 에이전트가 작업에 맞춰 스킬을 선택할 수 있습니다. 호스트의 자동 선택은 요청에 따라 달라집니다. 같은 스킬을 지정하려면 위 표의 호출명을 사용하세요. 스킬을 거치지 않고 MCP의 `get_fields`를 직접 호출해도 로컬 CLI와 같은 필드 정보와 공식 출처를 받습니다.
 
 ```sh
