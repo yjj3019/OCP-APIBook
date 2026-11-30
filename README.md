@@ -73,6 +73,14 @@ Claude Code, Codex, Grok Build에서 같은 [OpenShift API Book 스킬](skills/o
 
 > **라이선스·출처**: 플러그인 코드는 MIT, 수록 데이터는 OpenShift Container Platform 5.0/4.22/4.21/4.20 공개 API 문서(<https://docs.redhat.com/en/documentation/openshift_container_platform/>, <https://github.com/openshift/openshift-docs>, 필드 설명 상당수는 Kubernetes API 레퍼런스)를 바탕으로 한 Apache-2.0 자료입니다. 플러그인에는 [NOTICE](NOTICE)와 [LICENSE-APACHE](LICENSE-APACHE)가 함께 설치되며, 수집 경로는 [tools/refresh/sources.json](tools/refresh/sources.json)에 있습니다. Red Hat, Kubernetes 프로젝트와 제휴하지 않은 비공식 프로젝트입니다.
 
+### 제안형 질문과 근거 구분
+
+스킬은 스키마 조회뿐 아니라 "외부 노출에 Route와 Gateway API 중 무엇이 맞나", "이미지 미러는 어떤 리소스로 구성하나" 같은 선택 질문도 받습니다. [시나리오 플레이북](skills/ocp-api-book/references/recommendations.md)에서 후보를 좁힌 뒤 대상 릴리스에서 존재·`apiVersion`·호환 등급·제약을 확인하고, 추천과 대안, 검증을 거친 최소 YAML을 제시합니다. 답변은 **카탈로그로 확인**(도구 응답), **일반 설계 판단**(트레이드오프), **클러스터에서 확인 필요**(설치된 컨트롤러·CSI 드라이버 등)로 근거를 나눠 표시합니다. 플레이북의 후보는 [`recommendations.json`](skills/ocp-api-book/references/recommendations.json)에도 있으며 `node --test tools/test-playbook.js`가 4개 릴리스 카탈로그와 대조합니다.
+
+### 플러그인 업데이트·제거와 중복 설치
+
+변경 내역은 [CHANGELOG](CHANGELOG.md)에 있고 버전은 `.claude-plugin/plugin.json`입니다. 업데이트는 `/plugin`에서 마켓플레이스를 갱신한 뒤 `ocp-api-book`을 업데이트하고 Claude Code를 다시 시작합니다. 제거도 `/plugin` 메뉴에서 합니다. `node tools/install-api-skill.js`로 사용자 스킬도 설치하면 같은 이름의 스킬(`ocp-api-book`과 `ocp-api-book:ocp-api-book`)이 둘 보이고 서로 다른 버전일 수 있으니, 한 방식만 쓰는 것을 권합니다.
+
 Codex와 Grok Build는 위 `node tools/install-api-skill.js` 방식으로 `~/.agents/skills`에 등록합니다. 웹 화면(검색·조회·API 설계 시뮬레이션)은 `node serve.js` 또는 배포 주소에서 같은 데이터로 사용합니다.
 
 “OpenShift 4.22에서 Route에 edge TLS를 설정하는 Helm 템플릿을 작성해줘”처럼 요청하면 에이전트가 작업에 맞춰 스킬을 선택할 수 있습니다. 호스트의 자동 선택은 요청에 따라 달라집니다. 같은 스킬을 지정하려면 위 표의 호출명을 사용하세요. 스킬을 거치지 않고 MCP의 `get_fields`를 직접 호출해도 로컬 CLI와 같은 필드 정보와 공식 출처를 받습니다.

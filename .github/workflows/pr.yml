@@ -21,7 +21,7 @@ jobs:
           node tools/stamp.js
           git diff --exit-code -- index.html sw.js
           node --test tools/test-publication.js
-          node --test tools/test-skill.js tools/test-skill-catalog.js
+          node --test tools/test-skill.js tools/test-skill-catalog.js tools/test-playbook.js
           node mcp/smoke.js
           node tools/test-build.js
           node tools/cons-audit.js --strict

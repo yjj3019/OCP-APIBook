@@ -1,0 +1,269 @@
+{
+ "_note": "recommendations.md의 후보와 카탈로그 대조 기준. tier는 5.0 호환 등급(null이면 문서에 등급 없음)이며 테스트가 모든 릴리스에서 검사한다.",
+ "candidates": [
+  {
+   "api": "route.openshift.io/Route",
+   "apiVersion": "route.openshift.io/v1",
+   "tier": 1,
+   "section": "expose"
+  },
+  {
+   "api": "networking.k8s.io/Ingress",
+   "apiVersion": "networking.k8s.io/v1",
+   "tier": null,
+   "section": "expose"
+  },
+  {
+   "api": "gateway.networking.k8s.io/Gateway",
+   "apiVersion": "gateway.networking.k8s.io/v1",
+   "tier": null,
+   "section": "expose"
+  },
+  {
+   "api": "gateway.networking.k8s.io/HTTPRoute",
+   "apiVersion": "gateway.networking.k8s.io/v1",
+   "tier": null,
+   "section": "expose"
+  },
+  {
+   "api": "networking.k8s.io/NetworkPolicy",
+   "apiVersion": "networking.k8s.io/v1",
+   "tier": null,
+   "section": "network-policy"
+  },
+  {
+   "api": "policy.networking.k8s.io/AdminNetworkPolicy",
+   "apiVersion": "policy.networking.k8s.io/v1alpha1",
+   "tier": null,
+   "section": "network-policy"
+  },
+  {
+   "api": "policy.networking.k8s.io/BaselineAdminNetworkPolicy",
+   "apiVersion": "policy.networking.k8s.io/v1alpha1",
+   "tier": null,
+   "section": "network-policy"
+  },
+  {
+   "api": "k8s.ovn.org/EgressFirewall",
+   "apiVersion": "k8s.ovn.org/v1",
+   "tier": null,
+   "section": "network-policy"
+  },
+  {
+   "api": "k8s.ovn.org/EgressIP",
+   "apiVersion": "k8s.ovn.org/v1",
+   "tier": null,
+   "section": "network-policy"
+  },
+  {
+   "api": "k8s.ovn.org/UserDefinedNetwork",
+   "apiVersion": "k8s.ovn.org/v1",
+   "tier": null,
+   "section": "network-policy"
+  },
+  {
+   "api": "k8s.ovn.org/ClusterUserDefinedNetwork",
+   "apiVersion": "k8s.ovn.org/v1",
+   "tier": null,
+   "section": "network-policy"
+  },
+  {
+   "api": "k8s.cni.cncf.io/NetworkAttachmentDefinition",
+   "apiVersion": "k8s.cni.cncf.io/v1",
+   "tier": null,
+   "section": "network-policy"
+  },
+  {
+   "api": "k8s.cni.cncf.io/MultiNetworkPolicy",
+   "apiVersion": "k8s.cni.cncf.io/v1beta1",
+   "tier": null,
+   "section": "network-policy"
+  },
+  {
+   "api": "apps/Deployment",
+   "apiVersion": "apps/v1",
+   "tier": null,
+   "section": "workload"
+  },
+  {
+   "api": "apps/StatefulSet",
+   "apiVersion": "apps/v1",
+   "tier": null,
+   "section": "workload"
+  },
+  {
+   "api": "apps/DaemonSet",
+   "apiVersion": "apps/v1",
+   "tier": null,
+   "section": "workload"
+  },
+  {
+   "api": "batch/Job",
+   "apiVersion": "batch/v1",
+   "tier": null,
+   "section": "workload"
+  },
+  {
+   "api": "batch/CronJob",
+   "apiVersion": "batch/v1",
+   "tier": null,
+   "section": "workload"
+  },
+  {
+   "api": "autoscaling/HorizontalPodAutoscaler",
+   "apiVersion": "autoscaling/v2",
+   "tier": null,
+   "section": "workload"
+  },
+  {
+   "api": "policy/PodDisruptionBudget",
+   "apiVersion": "policy/v1",
+   "tier": null,
+   "section": "workload"
+  },
+  {
+   "api": "apps.openshift.io/DeploymentConfig",
+   "apiVersion": "apps.openshift.io/v1",
+   "tier": 1,
+   "section": "workload"
+  },
+  {
+   "api": "core/ResourceQuota",
+   "apiVersion": "v1",
+   "tier": null,
+   "section": "tenancy"
+  },
+  {
+   "api": "quota.openshift.io/ClusterResourceQuota",
+   "apiVersion": "quota.openshift.io/v1",
+   "tier": 1,
+   "section": "tenancy"
+  },
+  {
+   "api": "core/LimitRange",
+   "apiVersion": "v1",
+   "tier": null,
+   "section": "tenancy"
+  },
+  {
+   "api": "security.openshift.io/SecurityContextConstraints",
+   "apiVersion": "security.openshift.io/v1",
+   "tier": 1,
+   "section": "tenancy"
+  },
+  {
+   "api": "config.openshift.io/ImageDigestMirrorSet",
+   "apiVersion": "config.openshift.io/v1",
+   "tier": 1,
+   "section": "image"
+  },
+  {
+   "api": "config.openshift.io/ImageTagMirrorSet",
+   "apiVersion": "config.openshift.io/v1",
+   "tier": 1,
+   "section": "image"
+  },
+  {
+   "api": "operator.openshift.io/ImageContentSourcePolicy",
+   "apiVersion": "operator.openshift.io/v1alpha1",
+   "tier": 4,
+   "section": "image"
+  },
+  {
+   "api": "image.openshift.io/ImageStream",
+   "apiVersion": "image.openshift.io/v1",
+   "tier": 1,
+   "section": "image"
+  },
+  {
+   "api": "machineconfiguration.openshift.io/MachineConfig",
+   "apiVersion": "machineconfiguration.openshift.io/v1",
+   "tier": 1,
+   "section": "node"
+  },
+  {
+   "api": "machineconfiguration.openshift.io/MachineConfigPool",
+   "apiVersion": "machineconfiguration.openshift.io/v1",
+   "tier": 1,
+   "section": "node"
+  },
+  {
+   "api": "machineconfiguration.openshift.io/KubeletConfig",
+   "apiVersion": "machineconfiguration.openshift.io/v1",
+   "tier": 1,
+   "section": "node"
+  },
+  {
+   "api": "monitoring.coreos.com/ServiceMonitor",
+   "apiVersion": "monitoring.coreos.com/v1",
+   "tier": null,
+   "section": "monitoring"
+  },
+  {
+   "api": "monitoring.coreos.com/PodMonitor",
+   "apiVersion": "monitoring.coreos.com/v1",
+   "tier": null,
+   "section": "monitoring"
+  },
+  {
+   "api": "monitoring.coreos.com/PrometheusRule",
+   "apiVersion": "monitoring.coreos.com/v1",
+   "tier": null,
+   "section": "monitoring"
+  },
+  {
+   "api": "monitoring.openshift.io/AlertingRule",
+   "apiVersion": "monitoring.openshift.io/v1",
+   "tier": 1,
+   "section": "monitoring"
+  },
+  {
+   "api": "core/PersistentVolumeClaim",
+   "apiVersion": "v1",
+   "tier": null,
+   "section": "storage"
+  },
+  {
+   "api": "storage.k8s.io/StorageClass",
+   "apiVersion": "storage.k8s.io/v1",
+   "tier": null,
+   "section": "storage"
+  },
+  {
+   "api": "snapshot.storage.k8s.io/VolumeSnapshot",
+   "apiVersion": "snapshot.storage.k8s.io/v1",
+   "tier": null,
+   "section": "storage"
+  },
+  {
+   "api": "operators.coreos.com/Subscription",
+   "apiVersion": "operators.coreos.com/v1alpha1",
+   "tier": null,
+   "section": "operators"
+  },
+  {
+   "api": "operators.coreos.com/OperatorGroup",
+   "apiVersion": "operators.coreos.com/v1",
+   "tier": null,
+   "section": "operators"
+  },
+  {
+   "api": "operators.coreos.com/ClusterServiceVersion",
+   "apiVersion": "operators.coreos.com/v1alpha1",
+   "tier": null,
+   "section": "operators"
+  },
+  {
+   "api": "olm.operatorframework.io/ClusterExtension",
+   "apiVersion": "olm.operatorframework.io/v1",
+   "tier": null,
+   "section": "operators"
+  },
+  {
+   "api": "olm.operatorframework.io/ClusterCatalog",
+   "apiVersion": "olm.operatorframework.io/v1",
+   "tier": null,
+   "section": "operators"
+  }
+ ]
+}

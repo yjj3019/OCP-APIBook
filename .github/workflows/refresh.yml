@@ -49,7 +49,7 @@ jobs:
 
       - run: node tools/test-build.js
       - run: node --test tools/test-publication.js
-      - run: node --test tools/test-skill-catalog.js
+      - run: node --test tools/test-skill-catalog.js tools/test-playbook.js
       - name: Summarize source revisions
         run: node tools/refresh/report.cjs > "$RUNNER_TEMP/catalog-changes.md"
       - name: Check catalog PR credentials
