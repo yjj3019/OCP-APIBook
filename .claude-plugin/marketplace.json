@@ -9,7 +9,7 @@
       "name": "ocp-api-book",
       "source": "./",
       "description": "OCP 4.20~5.0 API의 필수 필드, YAML 경로, apiVersion, 릴리스별 차이를 조회하는 스킬과 api-book MCP 서버",
-      "license": "MIT",
+      "license": "MIT AND Apache-2.0",
       "strict": true
     }
   ]
