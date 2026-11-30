@@ -344,6 +344,9 @@
   function enumOf(desc) {
     const m = (desc || '').match(/(?:valid|allowed|supported|possible|accepted)\s+(?:values|options)[^:.]{0,30}[:]?\s*([^.]{3,200})|must be one of:?\s*([^.]{3,200})|one of:?\s*([^.]{3,200})/i);
     if (!m) return null;
+    /* "one of the following values: * A: … * B - …" 형태는 첫 마침표에서 잘리므로, 안내 문구 뒤의 불릿 항목을 값으로 우선 사용 */
+    const bullets = [...new Set([...(desc || '').slice(m.index).matchAll(/(?:^|\s)\*\s+["'`]?([A-Za-z][A-Za-z0-9_.\/-]{0,40})["'`]?\s*(?:\([^)]{0,30}\))?\s*(?::|\s-\s|\s–\s)/g)].map(x => x[1]))];
+    if (bullets.length >= 2 && bullets.length <= 12) return /\bOther\s+\w+\s+(?:should|may|can)\b|implementation[- ]defined/i.test(desc) ? null : bullets;   // 열린 목록(그 밖의 값도 허용)이면 검사하지 않음
     const src = m[1] || m[2] || m[3];
     const toks = [...src.matchAll(/["'`]([A-Za-z0-9_.\/-]{1,40})["'`]|\b([A-Z][A-Za-z0-9_-]{1,30})\b/g)].map(x => x[1] || x[2]);
     const u = [...new Set(toks)].filter(t => !/^(Valid|Values|Value|Default|If|The|This|Must|One|Or|And|Allowed|Supported|None|Defaults)$/.test(t));
