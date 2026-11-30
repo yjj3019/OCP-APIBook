@@ -1,6 +1,6 @@
 ---
 name: ocp-api-book
-description: OpenShift(OCP) API의 필수 필드, 정확한 YAML 경로, apiVersion, REST 경로, 릴리스별 제약·차이를 확인한다. Route TLS 같은 단독 스키마 질문과 Operator·클라이언트·YAML·Helm 코드 작성 및 리뷰에서 버전별 공식 근거가 필요할 때 사용한다.
+description: OpenShift(OCP) API의 필수 필드, 정확한 YAML 경로, apiVersion, REST 경로, 릴리스별 제약·차이를 확인한다. Route TLS 같은 단독 스키마 질문, Operator·클라이언트·YAML·Helm 코드 작성 및 리뷰, "어떤 API를 쓰는 게 좋은지" 같은 설계·선택 제안에서 버전별 공식 근거가 필요할 때 사용한다.
 license: MIT
 ---
 
@@ -25,6 +25,18 @@ license: MIT
 답은 사용자의 결정에 필요한 결론부터 쓴다. 스키마 판단에는 조회한 OCP `version`, 리소스 `apiVersion`, 필드 경로와 같은 응답의 공식 `docUrl`을 함께 제시한다. `required`는 바로 위 객체가 주어졌을 때의 스키마 요구사항이다. 설명의 기본값과 필수 표시는 구별한다. `descriptionTruncated`가 표시된 하위 필드는 정확한 경로로 다시 조회하면 설명 전문을 볼 수 있다. 값에 따라 추가되는 조건은 설명이나 `get_constraints`에서 근거를 확인한다. 릴리스 비교에서는 `sources`의 각 버전 공식 링크를 사용한다. 요청한 버전이나 리소스가 없으면 도구가 안내한 제공 범위를 밝힌다.
 
 제약 문장은 문서에서 추출한 요약이다. 경로별 적용 버전은 `pathsByVersion`이 있으면 해당 버전의 경로를 사용하고, 대표 경로는 `primaryPathVersions`로 확인한다. 유형별 `shownCounts`가 `counts`보다 작으면 일부 문장만 제공된다는 점을 밝힌다.
+
+## 제안 모드
+
+"무엇을 쓰면 좋은가", "이런 경우 어떻게 구현하나" 같은 질문은 스키마 안내가 아니라 선택을 돕는 요청이다. [시나리오 플레이북](references/recommendations.md)에서 후보를 좁힌 뒤 아래 순서를 따른다.
+
+1. 요구를 확인한다. OCP 릴리스, 단일 클러스터인지 이식성이 필요한지, 운영 주체(관리자·앱팀), 기존 사용 리소스를 모르면 한두 가지만 묻고, 합리적 기본값이 있으면 가정을 밝히고 진행한다.
+2. 후보를 `search_apis`·`list_apis`로 찾고 `get_api`로 대상 릴리스의 존재·`apiVersion`·`tier`를 확인한다. 카탈로그에 없는 후보는 추천하지 않고 없다고 밝힌다.
+3. 후보별로 `get_constraints`·`compare_versions`를 확인해 불변 필드, 상호 배타, 사용 중단, 릴리스 차이를 비교 근거로 쓴다.
+4. 추천 하나와 대안을 제시한다. 알파·낮은 tier(`v1alpha1`, tier 4 등)는 위험을 함께 쓴다.
+5. 구현이 필요하면 `generate_manifest`로 시작해 `validate_manifest`를 통과시킨 최소 YAML을 준다.
+
+답에서 근거를 세 가지로 구분한다. "카탈로그로 확인"(도구 응답), "일반 설계 판단"(트레이드오프·관행), "클러스터에서 확인 필요"(설치된 컨트롤러, CSI 드라이버, 어드미션 정책). 카탈로그는 스키마 문서이므로 성능, 비용, 실제 클러스터 상태는 판단 근거로 단정하지 않는다.
 
 ## 로컬 조회
 
