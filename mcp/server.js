@@ -131,6 +131,42 @@ function assessVersion(sim, entries, version) {
   });
 }
 
+/* 검증 결과와 별개로 주는 참고 안내(notices): 폐지 예정·낮은 안정성·같은 Kind의 다른 API. valid 판정에는 쓰지 않는다. */
+function usedPaths(value, prefix, out) {
+  if (Array.isArray(value)) { for (const item of value) usedPaths(item, prefix + '[]', out); }
+  else if (value && typeof value === 'object') {
+    for (const [key, child] of Object.entries(value)) { const p = prefix ? prefix + '.' + key : key; out.add(p); usedPaths(child, p, out); }
+  }
+  return out;
+}
+function adviseDocuments(documents, entries, version) {
+  return documents.map((doc, i) => {
+    const notices = [], manifest = entries[i] && entries[i].M;
+    if (typeof doc.kind !== 'string' || typeof doc.apiVersion !== 'string') return { ...doc, notices };
+    const group = doc.apiVersion.includes('/') ? doc.apiVersion.split('/')[0] : 'core';
+    const sameKind = MAPIS.filter(m => m.kind === doc.kind);
+    const m = sameKind.find(x => (x.group || 'core') === group);
+    if (!doc.id) {
+      const options = sameKind.map(x => ({ api: `${x.group || 'core'}/${x.kind}`, apiVersion: gvOf(x, x.vers.includes(version) ? version : x.vers[0]), releases: x.vers }));
+      if (options.length) notices.push({ code: 'api-mismatch', msg: `${doc.kind} 는 ${doc.apiVersion} 로는 ${version} 카탈로그에 없습니다. 같은 Kind의 수록 API: ` + options.map(o => `${o.api} (${o.releases.join(', ')})`).join('; '), candidates: options });
+      return { ...doc, notices };
+    }
+    if (!m) return { ...doc, notices };
+    const tier = m.tier && m.tier[version];
+    if (tier >= 4) notices.push({ code: 'stability', msg: `호환성 레벨 ${tier}: 호환성이 보장되지 않는 API입니다.` });
+    if (/\/v\d+(alpha|beta)\d+$/.test(doc.apiVersion) || /^v\d+(alpha|beta)\d+$/.test(doc.apiVersion)) notices.push({ code: 'stability', msg: `${doc.apiVersion} 는 알파·베타 버전이라 변경·제거될 수 있습니다.` });
+    const used = usedPaths(manifest, '', new Set());
+    for (const c of m.cons || []) {
+      if (c.t !== 'dep' || !c.v.includes(version)) continue;
+      const paths = (c.pathsByVersion && c.pathsByVersion[version]) || c.ps || (c.p ? [c.p] : []);
+      if (!c.p || c.p === '(API 전체)') { notices.push({ code: 'deprecated', msg: c.x, path: '(API 전체)' }); continue; }
+      const hit = paths.find(p => used.has(p));
+      if (hit) notices.push({ code: 'deprecated', msg: c.x, path: hit });
+    }
+    return { ...doc, notices };
+  });
+}
+
 const TOOLS = [
   { name: 'search_apis', description: '컨테이너 플랫폼 API(예: route.openshift.io/Route, apps/Deployment)를 키워드로 검색한다(한글·영문, Kind, 필드 경로, 제약 문장 지원). 같은 API 는 버전과 무관하게 한 번만 나온다.',
     inputSchema: { type: 'object', properties: { query: { type: 'string', description: '검색어 (예: "route tls termination", "pvc", "spec.tls.termination", "deprecated")' }, limit: { type: 'integer', minimum: 1, maximum: 50, default: 10 }, version: { ...VER, description: '생략하면 모든 문서 버전을 통합 검색합니다' } }, required: ['query'] },
@@ -242,7 +278,7 @@ const TOOLS = [
         fieldChanges: m.fdiff || [], typeChanges: m.tdiff || [], requiredChanges: m.rdiff || [], endpointChanges: m.ediff || [],
         note: '항목의 v 는 그 필드가 존재하는 버전 목록, sub 는 함께 묶인 하위 항목 수입니다.' };
     } },
-  { name: 'validate_manifest', description: '한 릴리스(version)에서 문서를 검증하거나 두 릴리스(from, to) 사이 문서별 진단 변화를 확인한다.',
+  { name: 'validate_manifest', description: '한 릴리스(version)에서 문서를 검증하고(notices에 폐지 예정·알파/베타·같은 Kind의 다른 API 참고 안내를 함께 제공) 또는 두 릴리스(from, to) 사이 문서별 진단 변화를 확인한다.',
     inputSchema: { type: 'object', properties: { manifest: { type: 'string' }, version: VER, from: VER, to: VER }, required: ['manifest'] },
     run(a) {
       const sim = require('../sim'), entries = sim.manifestDocuments(optStr(a, 'manifest'));
@@ -251,7 +287,7 @@ const TOOLS = [
           throw new Error('비교에는 서로 다른 from과 to만 지정하세요.');
         return { from: a.from, to: a.to, documents: sim.upgradeImpact(assessVersion(sim, entries, a.from), assessVersion(sim, entries, a.to)) };
       }
-      const v = verArg(a) || LATEST, documents = assessVersion(sim, entries, v);
+      const v = verArg(a) || LATEST, documents = adviseDocuments(assessVersion(sim, entries, v), entries, v);
       return { version: v, valid: documents.every(d => d.valid), documents };
     } },
   { name: 'get_catalog_status', description: '카탈로그가 사용하는 릴리스별 원본 커밋과 문서 URL을 반환한다.',

@@ -38,3 +38,24 @@ test('플러그인 버전이 semver이고 CHANGELOG에 항목이 있다', () => 
   const log = fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8');
   assert.ok(log.includes(`## ${plugin.version}`), `CHANGELOG.md에 ## ${plugin.version} 항목이 없다`);
 });
+
+test('validate_manifest가 폐지·알파·다른 API 후보를 notices로 안내하되 valid 판정은 바꾸지 않는다', () => {
+  const validate = TOOLS.find(tool => tool.name === 'validate_manifest').run;
+  const manifest = [
+    'apiVersion: v1\nkind: Endpoints\nmetadata: {name: a}\n',
+    'apiVersion: policy.networking.k8s.io/v1alpha1\nkind: AdminNetworkPolicy\nmetadata: {name: b}\nspec: {priority: 1, subject: {namespaces: {}}}\n',
+    'apiVersion: extensions/v1beta1\nkind: Deployment\nmetadata: {name: c}\n',
+    'apiVersion: operator.openshift.io/v1alpha1\nkind: ImageContentSourcePolicy\nmetadata: {name: d}\nspec: {}\n',
+  ].join('---\n');
+  const docs = validate({ manifest, version: '5.0' }).documents;
+  const codes = i => docs[i].notices.map(n => n.code);
+  assert.ok(codes(0).includes('deprecated'));
+  assert.ok(codes(1).includes('stability'));
+  assert.deepEqual(codes(2), ['api-mismatch']);
+  assert.equal(docs[2].valid, false);
+  assert.equal(docs[2].notices[0].candidates[0].apiVersion, 'apps/v1');
+  assert.ok(docs[3].notices.some(n => /호환성 레벨 4/.test(n.msg)));
+  assert.equal(docs[0].valid, true);
+  const upgrade = validate({ manifest, from: '4.22', to: '5.0' }).documents;
+  assert.ok(upgrade.every(d => d.notices === undefined), '업그레이드 비교 응답은 변경하지 않는다');
+});
