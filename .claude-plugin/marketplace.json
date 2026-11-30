@@ -1,0 +1,16 @@
+{
+  "name": "ocp-apibook",
+  "owner": { "name": "yjj3019" },
+  "metadata": {
+    "description": "OpenShift(OCP) API Book: 버전별 API 스키마 조회 스킬과 MCP 서버"
+  },
+  "plugins": [
+    {
+      "name": "ocp-api-book",
+      "source": "./",
+      "description": "OCP 4.20~5.0 API의 필수 필드, YAML 경로, apiVersion, 릴리스별 차이를 조회하는 스킬과 api-book MCP 서버",
+      "license": "MIT",
+      "strict": true
+    }
+  ]
+}
