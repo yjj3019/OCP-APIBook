@@ -2,7 +2,7 @@
 /* API Book MCP 서버 (stdio, 의존성 없음)
  *   node mcp/server.js
  * data/ 의 API 레퍼런스를 MCP 도구로 노출한다. 읽기 전용이며 네트워크·클러스터에 접근하지 않는다.
- * 도구: search_apis, get_api, get_fields, get_constraints, compare_versions, list_apis, generate_manifest, validate_manifest, get_catalog_status
+ * 도구: search_apis, get_api, get_fields, get_constraints, compare_versions, list_apis, generate_manifest, validate_manifest, suggest_apis, get_catalog_status
  * 프로토콜: JSON-RPC 2.0, 줄 단위(newline-delimited) JSON. 로그는 stderr 로만 남긴다. */
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.join(__dirname, '..');
@@ -131,6 +131,22 @@ function assessVersion(sim, entries, version) {
   });
 }
 
+let PLAYBOOK;
+function playbook() {
+  if (!PLAYBOOK) PLAYBOOK = JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'skills', 'ocp-api-book', 'references', 'recommendations.json'), 'utf8'));
+  return PLAYBOOK;
+}
+function candidateEvidence(c, version) {
+  const base = { api: c.api, when: c.when, evidence: { existence: 'catalog', tier: 'catalog', selection: 'design' } };
+  try {
+    const m = resolve(c.api), release = m.vers.includes(version) ? version : null;
+    if (!release) return { ...base, available: false, releases: m.vers };
+    const apiVersion = gvOf(m, release), tier = (m.tier && m.tier[release]) ?? null;
+    const dep = (m.cons || []).filter(x => x.t === 'dep' && x.v.includes(release)).length;
+    return { ...base, available: true, apiVersion, tier, stability: tier >= 4 || /v\d+(alpha|beta)\d+$/.test(apiVersion) ? 'low' : 'normal', deprecationConstraints: dep, releases: m.vers, ...sourceOf(m, release) };
+  } catch (e) { return { ...base, available: false, error: e.message }; }
+}
+
 /* 검증 결과와 별개로 주는 참고 안내(notices): 폐지 예정·낮은 안정성·같은 Kind의 다른 API. valid 판정에는 쓰지 않는다. */
 function usedPaths(value, prefix, out) {
   if (Array.isArray(value)) { for (const item of value) usedPaths(item, prefix + '[]', out); }
@@ -138,6 +154,13 @@ function usedPaths(value, prefix, out) {
     for (const [key, child] of Object.entries(value)) { const p = prefix ? prefix + '.' + key : key; out.add(p); usedPaths(child, p, out); }
   }
   return out;
+}
+/* 제약 문장에 앞 문장이 섞여 있을 수 있어 'Deprecated' 문장만 남긴다. */
+function deprecationText(statement) {
+  const i = statement.search(/deprecated/i);
+  if (i < 0) return statement;
+  const rest = statement.slice(i), end = rest.search(/\.\s+(?=[A-Z])|\.$/);
+  return (end < 0 ? rest : rest.slice(0, end + 1)).slice(0, 240);
 }
 function adviseDocuments(documents, entries, version) {
   return documents.map((doc, i) => {
@@ -159,9 +182,9 @@ function adviseDocuments(documents, entries, version) {
     for (const c of m.cons || []) {
       if (c.t !== 'dep' || !c.v.includes(version)) continue;
       const paths = (c.pathsByVersion && c.pathsByVersion[version]) || c.ps || (c.p ? [c.p] : []);
-      if (!c.p || c.p === '(API 전체)') { notices.push({ code: 'deprecated', msg: c.x, path: '(API 전체)' }); continue; }
+      if (!c.p || c.p === '(API 전체)') { notices.push({ code: 'deprecated', msg: deprecationText(c.x), path: '(API 전체)' }); continue; }
       const hit = paths.find(p => used.has(p));
-      if (hit) notices.push({ code: 'deprecated', msg: c.x, path: hit });
+      if (hit) notices.push({ code: 'deprecated', msg: deprecationText(c.x), path: hit });
     }
     return { ...doc, notices };
   });
@@ -289,6 +312,19 @@ const TOOLS = [
       }
       const v = verArg(a) || LATEST, documents = adviseDocuments(assessVersion(sim, entries, v), entries, v);
       return { version: v, valid: documents.every(d => d.valid), documents };
+    } },
+  { name: 'suggest_apis', description: '"무엇을 쓰면 좋은가" 질문용. 시나리오(예: 외부 노출, 네트워크 정책, 이미지 미러)나 키워드에 맞는 후보 API를 시나리오 플레이북에서 찾고, 후보마다 대상 릴리스의 제공 여부·apiVersion·호환성 레벨·폐지 제약 수를 카탈로그로 확인해 돌려준다. 선택 기준(when)은 일반 설계 판단이며 evidence 필드로 구분한다. scenario를 생략하면 시나리오 목록을 돌려준다.',
+    inputSchema: { type: 'object', properties: { scenario: { type: 'string', description: '시나리오 id 또는 키워드 (예: "expose", "외부 노출", "mirror", "kubelet")' }, version: VER } },
+    run(a) {
+      const book = playbook(), v = verArg(a) || LATEST, q = norm(optStr(a, 'scenario'));
+      if (!q) return { version: v, scenarios: book.sections.map(x => ({ id: x.id, title: x.title, candidates: x.candidates.length })), note: 'scenario에 id나 키워드를 넣어 후보를 조회하세요.' };
+      const scored = book.sections.map(x => {
+        const hit = x.id === q || norm(x.title).includes(q) || q.includes(norm(x.title)) ? 3 : x.keywords.filter(k => q.includes(norm(k)) || norm(k).includes(q)).length;
+        return { x, hit };
+      }).filter(e => e.hit > 0).sort((l, r) => r.hit - l.hit).slice(0, 3);
+      if (!scored.length) throw new Error(`일치하는 시나리오가 없습니다: "${a.scenario}". scenario 없이 호출하면 목록을 볼 수 있고, 그 밖의 질문은 search_apis를 쓰세요.`);
+      return { version: v, matched: scored.map(({ x }) => ({ id: x.id, title: x.title, candidates: x.candidates.map(c => candidateEvidence(c, v)) })),
+        note: 'available·apiVersion·tier·deprecationConstraints는 카탈로그 조회 결과이고 when은 일반 설계 판단입니다. 설치된 컨트롤러·CSI 드라이버 같은 클러스터 상태는 확인되지 않았습니다.' };
     } },
   { name: 'get_catalog_status', description: '카탈로그가 사용하는 릴리스별 원본 커밋과 문서 URL을 반환한다.',
     inputSchema: { type: 'object', properties: { version: VER } },

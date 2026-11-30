@@ -21,7 +21,7 @@ jobs:
           node tools/stamp.js
           git diff --exit-code -- index.html sw.js
           node --test tools/test-publication.js
-          node --test tools/test-skill.js tools/test-skill-catalog.js tools/test-playbook.js
+          node --test tools/test-skill.js tools/test-skill-catalog.js tools/test-playbook.js tools/test-budget.js
           node mcp/smoke.js
           node tools/test-build.js
           node tools/cons-audit.js --strict
@@ -34,3 +34,4 @@ jobs:
           python tools/test-explorer-regressions.py --channel chromium
           python tools/test-topology-regressions.py --channel chromium
           python tools/test-simulator-targets.py --channel chromium
+          python tools/test-scenarios.py --channel chromium

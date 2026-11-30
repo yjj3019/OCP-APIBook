@@ -15,7 +15,7 @@ const installer = path.join(__dirname, 'install-api-skill.js');
 const script = dir => path.join(dir, 'scripts', 'query.cjs');
 const versions = ['4.20', '4.21', '4.22', '5.0'];
 const tools = ['search_apis', 'get_api', 'get_fields', 'get_constraints', 'compare_versions',
-  'list_apis', 'generate_manifest', 'validate_manifest', 'get_catalog_status'];
+  'list_apis', 'generate_manifest', 'validate_manifest', 'suggest_apis', 'get_catalog_status'];
 const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), 'api book skill '));
 const env = { ...process.env };
 delete env.OCP_API_BOOK_ROOT;

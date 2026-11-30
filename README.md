@@ -47,7 +47,8 @@ Claude Code에서는 Node.js가 설치된 환경에서 이 저장소의 루트 �
 | `get_constraints` | 제약·제한 사항과 적용 버전. `version`을 지정하면 해당 릴리스의 필드 경로와 개수를 반환 |
 | `compare_versions` | 수록 버전 사이 필드·타입·필수·엔드포인트 차이 |
 | `generate_manifest` | 필수 필드만 채운 YAML 뼈대 |
-| `validate_manifest` | 여러 YAML·JSON 문서의 릴리스별 필드 검증 |
+| `validate_manifest` | 여러 YAML·JSON 문서의 릴리스별 필드 검증. `notices`로 폐지 예정·알파/베타·같은 Kind의 다른 API 후보를 참고 안내(`valid` 판정과는 별개) |
+| `suggest_apis` | 시나리오·키워드로 후보 API를 찾고 릴리스별 제공 여부·호환성 레벨을 카탈로그로 확인(선택 기준은 일반 설계 판단으로 구분) |
 | `get_catalog_status` | 수록 원본 커밋, 날짜, 문서 주소 |
 
 `node mcp/smoke.js` 로 stdio 왕복 테스트를 돌릴 수 있습니다. 제약 사항은 웹 화면과 같은 추출 결과라서 같은 한계가 있습니다.
@@ -94,6 +95,7 @@ node skills/ocp-api-book/scripts/query.cjs get_fields api=route.openshift.io/Rou
 - **통합 검색**: 같은 API는 버전과 관계없이 한 번만 나오고, 제공 버전과 **제약·제한 사항**이 함께 표시됩니다. 한글·영문·약어(`mcp`, `pvc`)·오타·`apiVersion`·중첩 필드 경로(`spec.tls.termination`)·제약 문장(`deprecated`, `immutable`)까지 찾습니다. 분류, 범위, 안정성(GA/Beta/Alpha), 제약 유무로 거를 수 있습니다.
 - **제약·제한 사항**: 원문 설명 문장에서 추출한 폐지 예정, 변경 불가 필드, 미리보기·기능 게이트, 싱글턴 이름, 상호 배타, 조건부 필드, 값 범위와 호환성 레벨, 그리고 버전별 필드·타입·엔드포인트 차이.
 - **커맨드 팔레트**: `Ctrl K` 또는 `/` 로 어디서나 API·필드·가이드·명령을 검색합니다.
+- **시나리오별 후보 API**: 홈에서 "외부 노출", "네트워크 정책", "인증·권한" 같은 요구별로 후보 API를 열어 현재 릴리스의 상세로 이동합니다. 스킬·MCP(`suggest_apis`)와 같은 플레이북을 씁니다. 수정은 `recommendations.json`에서 하고 `node tools/sync-playbook-web.js`로 반영합니다.
 - **API 상세**: 설명, 중첩 필드 트리(제약 표시 포함), 엔드포인트별 파라미터·본문·응답, 구문 강조된 YAML / `oc` / REST 예시, 관계도.
 - **버전 비교**: 버전 사이에 추가·삭제·변경된 API와 필드 차이.
 - **토폴로지**에서 API 간 연결을 3D로 탐색합니다. 드래그나 방향키로 회전하고 노드를 선택하면 API 설명과 연결 목록이 열립니다.
