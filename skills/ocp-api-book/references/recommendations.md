@@ -33,7 +33,7 @@
 | 안정적 식별자·볼륨이 필요한 상태 저장 | `apps/v1 StatefulSet` |
 | 노드마다 하나 | `apps/v1 DaemonSet` |
 | 일회성·주기 실행 | `batch/v1 Job`, `CronJob` |
-| 기존 `DeploymentConfig` 사용 중 | 카탈로그에 `apps.openshift.io DeploymentConfig`(tier 1)가 남아 있으나, 신규 작성은 `Deployment`를 기본 제안한다. 지원 종료 여부는 `get_api`의 설명과 공식 문서로 확인해 인용한다 |
+| 기존 `DeploymentConfig` 사용 중 | 카탈로그에 `apps.openshift.io DeploymentConfig`(tier 1)가 있고 설명에 폐기 표시는 없다. 신규 작성은 이식성 때문에 `Deployment`를 기본 제안하는 일반 설계 판단이며, 지원 종료 여부는 공식 문서로 확인해 인용한다 |
 
 ## 4. 멀티테넌시와 자원 통제
 
@@ -49,7 +49,7 @@
 | 요구 | 제안 |
 |---|---|
 | 미러 레지스트리·연결 끊긴 환경 | `config.openshift.io/v1 ImageDigestMirrorSet`, `ImageTagMirrorSet`(tier 1). 다이제스트 기반 미러가 기본이고 태그 기반은 별도 요구가 있을 때 |
-| 기존 `ImageContentSourcePolicy` | 카탈로그상 tier 4(`operator.openshift.io/v1alpha1`). 신규에는 위 두 리소스를 제안하고, 기존 것의 이전 필요성을 알린다 |
+| 기존 `ImageContentSourcePolicy` | 카탈로그상 tier 4(`operator.openshift.io/v1alpha1`, "호환성 미제공")이며 폐기 여부는 카탈로그에 기록돼 있지 않다. 신규에는 tier 1인 위 두 리소스를 제안하고, 기존 것의 이전 여부는 공식 문서 확인을 안내한다 |
 | 이미지 변경 추적·트리거 | `image.openshift.io/v1 ImageStream`(tier 1) |
 
 ## 6. 노드·OS 설정
