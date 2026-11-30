@@ -2,6 +2,13 @@
 
 플러그인(`.claude-plugin/plugin.json`)의 버전 기준이다. 스킬·MCP 서버·수록 데이터가 바뀌면 버전을 올리고 이 파일에 항목을 추가한다(`tools/test-playbook.js`가 확인한다).
 
+## 0.2.1 - 2026-11-30
+
+- `validate_manifest`의 enum 경고 오탐 수정: 설명이 "one of the following values: * A: … * B - …" 불릿 목록이면 첫 마침표에서 잘리던 값 추출 대신 불릿 항목을 허용 값으로 쓴다. Ingress `pathType: ImplementationSpecific`이 잘못 경고되던 문제(허용 값이 `Exact, Matches, URL`로 잡힘)가 해결된다.
+- "Other protocols should use implementation-defined …"처럼 그 밖의 값도 허용하는 열린 목록은 enum 검사를 하지 않는다(`Endpoints` `appProtocol`).
+- 카탈로그 전체 고유 설명 2,831개에 수정 전후 추출 결과를 비교해 달라진 8건을 모두 검토했다(허용 값 목록이 더 정확해진 7건, 열린 목록 1건).
+- 클러스터 점검 체크리스트와 보고서 틀 `docs/cluster-audit-checklist.md` 추가.
+
 ## 0.2.0 - 2026-11-30
 
 - 스킬에 제안 모드 추가: "어떤 API를 쓰는 게 좋은지" 같은 선택 질문에 후보 확인, 제약·릴리스 비교, 검증된 매니페스트까지 안내한다.

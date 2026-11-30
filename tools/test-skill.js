@@ -124,6 +124,21 @@ for (const version of versions) {
   check('검토 요청의 선택 메타데이터', 'validate_manifest', {
     manifest: 'apiVersion: authorization.k8s.io/v1\nkind: SelfSubjectAccessReview\nspec:\n  resourceAttributes:\n    verb: get\n    resource: pods'
   }, r => assert.equal(r.valid, true));
+  /* 설명의 불릿 목록(* Exact: … * Prefix: … * ImplementationSpecific: …)이 첫 마침표에서 잘려 유효 값이 오탐되던 회귀 */
+  const ingressPath = pathType => JSON.stringify({ apiVersion: 'networking.k8s.io/v1', kind: 'Ingress', metadata: { name: 'x', namespace: 'd' },
+    spec: { rules: [{ host: 'a.example', http: { paths: [{ pathType, backend: { service: { name: 's', port: { name: 'http' } } } }] } }] } });
+  check('불릿 목록 enum: 유효 값은 경고 없음', 'validate_manifest', { manifest: ingressPath('ImplementationSpecific') + '\n---\n' + ingressPath('Prefix') }, r => {
+    assert.equal(r.valid, true);
+    for (const d of r.documents) assert.equal(d.issues.some(i => i.code === 'enum'), false, JSON.stringify(d.issues));
+  });
+  check('불릿 목록 enum: 잘못된 값은 전체 목록과 함께 경고', 'validate_manifest', { manifest: ingressPath('Bogus') }, r => {
+    const w = r.documents[0].issues.find(i => i.code === 'enum');
+    assert.ok(w); assert.match(w.msg, /Exact, Prefix, ImplementationSpecific/);
+  });
+  check('열린 enum 목록(appProtocol)은 임의 프로토콜 이름을 경고하지 않음', 'validate_manifest', {
+    manifest: JSON.stringify({ apiVersion: 'v1', kind: 'Endpoints', metadata: { name: 'e', namespace: 'd' },
+      subsets: [{ addresses: [{ ip: '10.0.0.1' }], ports: [{ port: 80, appProtocol: 'http' }, { port: 81, appProtocol: 'mycompany.com/custom' }] }] })
+  }, r => assert.equal(r.documents[0].issues.some(i => i.code === 'enum'), false, JSON.stringify(r.documents[0].issues)));
   check('릴리스 출처', 'get_catalog_status', {}, r => {
     assert.equal(r.releases.length, 1); assert.equal(r.releases[0].version, version);
     assert.match(r.releases[0].revision, /^[0-9a-f]{40}$/);

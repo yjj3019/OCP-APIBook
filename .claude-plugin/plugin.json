@@ -1,7 +1,7 @@
 {
   "name": "ocp-api-book",
   "description": "OCP 4.20~5.0 API 레퍼런스(비공식, 읽기 전용): 스킬과 api-book MCP 서버. 코드는 MIT, 수록 데이터는 공개 OpenShift 문서(Apache-2.0) 기반이며 Red Hat·Kubernetes와 무관",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "author": {
     "name": "yjj3019"
   },
